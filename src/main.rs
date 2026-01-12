@@ -49,18 +49,44 @@ fn App() -> Element {
                 return;
             }
             
-            let idx = current_index();
-            if idx < playlist.read().len() {
+            drop(player_lock);
+            drop(binding);
+            
+            let playlist_len = playlist.read().len();
+            let start_index = current_index();
+            let mut attempts = 0;
+            
+            // Intentar reproducir desde el índice actual, saltando archivos con error
+            while attempts < playlist_len {
+                let idx = (start_index + attempts) % playlist_len;
+                current_index.set(idx);
+                
+                let binding = player.read();
+                let mut player_lock = binding.lock().unwrap();
                 let file_path = playlist.read()[idx].clone();
+                let file_name = file_path.file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("desconocido");
+                
                 match player_lock.play(&file_path) {
                     Ok(_) => {
                         is_playing.set(true);
                         if let Some(dur) = player_lock.get_duration() {
                             duration.set(dur);
                         }
+                        println!("▶ Reproduciendo: {}", file_name);
+                        break;
                     }
                     Err(e) => {
-                        println!("Error al reproducir: {}", e);
+                        println!("⚠️ Error al reproducir '{}': {} - Saltando...", file_name, e);
+                        attempts += 1;
+                        drop(player_lock);
+                        drop(binding);
+                        
+                        if attempts >= playlist_len {
+                            is_playing.set(false);
+                            println!("❌ No se pudo reproducir ningún archivo de la lista");
+                        }
                     }
                 }
             }
@@ -83,21 +109,44 @@ fn App() -> Element {
         let binding = player.read();
         let mut player_lock = binding.lock().unwrap();
         player_lock.stop();
+        drop(player_lock);
+        drop(binding);
         
-        let new_index = (current_index() + 1) % playlist.read().len();
-        current_index.set(new_index);
+        let playlist_len = playlist.read().len();
+        let mut attempts = 0;
         
-        let file_path = playlist.read()[new_index].clone();
-        match player_lock.play(&file_path) {
-            Ok(_) => {
-                is_playing.set(true);
-                if let Some(dur) = player_lock.get_duration() {
-                    duration.set(dur);
+        // Intentar reproducir la siguiente pista, saltando las que den error
+        while attempts < playlist_len {
+            let new_index = (current_index() + 1) % playlist_len;
+            current_index.set(new_index);
+            
+            let binding = player.read();
+            let mut player_lock = binding.lock().unwrap();
+            let file_path = playlist.read()[new_index].clone();
+            let file_name = file_path.file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("desconocido");
+            
+            match player_lock.play(&file_path) {
+                Ok(_) => {
+                    is_playing.set(true);
+                    if let Some(dur) = player_lock.get_duration() {
+                        duration.set(dur);
+                    }
+                    println!("▶ Reproduciendo: {}", file_name);
+                    break;
                 }
-            }
-            Err(e) => {
-                println!("Error al reproducir: {}", e);
-                is_playing.set(false);
+                Err(e) => {
+                    println!("⚠️ Error al reproducir '{}': {} - Saltando...", file_name, e);
+                    attempts += 1;
+                    drop(player_lock);
+                    drop(binding);
+                    
+                    if attempts >= playlist_len {
+                        is_playing.set(false);
+                        println!("❌ No se pudo reproducir ningún archivo");
+                    }
+                }
             }
         }
     };
@@ -110,26 +159,48 @@ fn App() -> Element {
         let binding = player.read();
         let mut player_lock = binding.lock().unwrap();
         player_lock.stop();
+        drop(player_lock);
+        drop(binding);
         
         let playlist_len = playlist.read().len();
-        let new_index = if current_index() == 0 {
-            playlist_len - 1
-        } else {
-            current_index() - 1
-        };
-        current_index.set(new_index);
+        let mut attempts = 0;
         
-        let file_path = playlist.read()[new_index].clone();
-        match player_lock.play(&file_path) {
-            Ok(_) => {
-                is_playing.set(true);
-                if let Some(dur) = player_lock.get_duration() {
-                    duration.set(dur);
+        // Intentar reproducir la pista anterior, saltando las que den error
+        while attempts < playlist_len {
+            let new_index = if current_index() == 0 {
+                playlist_len - 1
+            } else {
+                current_index() - 1
+            };
+            current_index.set(new_index);
+            
+            let binding = player.read();
+            let mut player_lock = binding.lock().unwrap();
+            let file_path = playlist.read()[new_index].clone();
+            let file_name = file_path.file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or("desconocido");
+            
+            match player_lock.play(&file_path) {
+                Ok(_) => {
+                    is_playing.set(true);
+                    if let Some(dur) = player_lock.get_duration() {
+                        duration.set(dur);
+                    }
+                    println!("▶ Reproduciendo: {}", file_name);
+                    break;
                 }
-            }
-            Err(e) => {
-                println!("Error al reproducir: {}", e);
-                is_playing.set(false);
+                Err(e) => {
+                    println!("⚠️ Error al reproducir '{}': {} - Saltando...", file_name, e);
+                    attempts += 1;
+                    drop(player_lock);
+                    drop(binding);
+                    
+                    if attempts >= playlist_len {
+                        is_playing.set(false);
+                        println!("❌ No se pudo reproducir ningún archivo");
+                    }
+                }
             }
         }
     };
@@ -141,15 +212,20 @@ fn App() -> Element {
         current_index.set(index);
         
         let file_path = playlist.read()[index].clone();
+        let file_name = file_path.file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("desconocido");
+            
         match player_lock.play(&file_path) {
             Ok(_) => {
                 is_playing.set(true);
                 if let Some(dur) = player_lock.get_duration() {
                     duration.set(dur);
                 }
+                println!("▶ Reproduciendo: {}", file_name);
             }
             Err(e) => {
-                println!("Error al reproducir: {}", e);
+                println!("⚠️ Error al reproducir '{}': {}", file_name, e);
                 is_playing.set(false);
             }
         }
@@ -191,8 +267,62 @@ fn App() -> Element {
             if is_playing() {
                 let binding = player.read();
                 let player_lock = binding.lock().unwrap();
+                
+                // Verificar si la canción terminó
+                let is_empty = player_lock.is_playing() == false;
+                
                 if let Some(pos) = player_lock.get_position() {
                     current_time.set(pos);
+                    
+                    // Si la canción terminó (sink está vacío), pasar a la siguiente
+                    if is_empty {
+                        drop(player_lock);
+                        drop(binding);
+                        
+                        // Avanzar a la siguiente pista
+                        if !playlist.read().is_empty() {
+                            let playlist_len = playlist.read().len();
+                            let mut attempts = 0;
+                            let max_attempts = playlist_len;
+                            
+                            // Intentar reproducir la siguiente pista, saltando las que den error
+                            while attempts < max_attempts {
+                                let new_index = (current_index() + 1) % playlist_len;
+                                current_index.set(new_index);
+                                
+                                let binding = player.read();
+                                let mut player_lock = binding.lock().unwrap();
+                                let file_path = playlist.read()[new_index].clone();
+                                let file_name = file_path.file_name()
+                                    .and_then(|n| n.to_str())
+                                    .unwrap_or("desconocido");
+                                
+                                match player_lock.play(&file_path) {
+                                    Ok(_) => {
+                                        if let Some(dur) = player_lock.get_duration() {
+                                            duration.set(dur);
+                                        }
+                                        println!("Reproduciendo: {}", file_name);
+                                        break; // Éxito, salir del loop
+                                    }
+                                    Err(e) => {
+                                        println!("⚠️ Error al reproducir '{}': {} - Saltando a la siguiente...", file_name, e);
+                                        attempts += 1;
+                                        drop(player_lock);
+                                        drop(binding);
+                                        
+                                        // Si todos los archivos fallaron, detener reproducción
+                                        if attempts >= max_attempts {
+                                            is_playing.set(false);
+                                            println!("❌ No se pudo reproducir ningún archivo de la lista");
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            is_playing.set(false);
+                        }
+                    }
                 }
             }
         }

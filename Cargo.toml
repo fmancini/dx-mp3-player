@@ -10,6 +10,8 @@ rfd = "0.15"
 serde = { version = "1.0", features = ["derive"] }
 tokio = { version = "1.0", features = ["time"] }
 symphonia = { version = "0.5", features = ["mp3", "wav", "flac", "ogg"] }
+symphonia-bundle-mp3 = "0.5"
+symphonia-codec-pcm = "0.5"
 
 [profile.release]
 opt-level = "z"
