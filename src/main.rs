@@ -218,7 +218,7 @@ fn App() -> Element {
         style { {include_str!("../assets/style.css")} }
         div { class: "app-container",
             div { class: "header",
-                h1 { "🎵 Reproductor MP3" }
+                h1 { "♫ Reproductor MP3" }
             }
             
             div { class: "player-section",
@@ -243,12 +243,12 @@ fn App() -> Element {
                 }
                 
                 div { class: "controls",
-                    button { class: "control-btn", onclick: prev_track, "⏮️" }
+                    button { class: "control-btn", onclick: prev_track, "⏮" }
                     button { class: "control-btn play-btn", onclick: play_pause,
-                        if is_playing() { "⏸️" } else { "▶️" }
+                        if is_playing() { "⏸" } else { "▶" }
                     }
-                    button { class: "control-btn", onclick: stop, "⏹️" }
-                    button { class: "control-btn", onclick: next_track, "⏭️" }
+                    button { class: "control-btn", onclick: stop, "⏹" }
+                    button { class: "control-btn", onclick: next_track, "⏭" }
                 }
                 
                 div { class: "volume-control",
@@ -269,8 +269,8 @@ fn App() -> Element {
                 div { class: "playlist-header",
                     h3 { "Lista de reproducción ({playlist.read().len()} pistas)" }
                     div { class: "playlist-actions",
-                        button { class: "btn btn-primary", onclick: add_files, "➕ Agregar archivos" }
-                        button { class: "btn btn-danger", onclick: clear_playlist, "🗑️ Limpiar" }
+                        button { class: "btn btn-primary", onclick: add_files, "+ Agregar archivos" }
+                        button { class: "btn btn-danger", onclick: clear_playlist, "× Limpiar" }
                     }
                 }
                 

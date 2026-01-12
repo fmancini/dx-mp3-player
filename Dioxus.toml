@@ -3,9 +3,14 @@ name = "dx-mp3-player"
 default_platform = "desktop"
 
 [desktop]
-title = "Reproductor MP3"
-width = 800
-height = 600
+title = "MP3 Player"
+width = 900
+height = 700
+decorations = true
+transparent = false
+resizable = true
 
 [bundle]
 identifier = "com.dx-mp3-player.app"
+publisher = "Felipe Mancini"
+icon = ["assets/icon.png"]
