@@ -1,0 +1,18 @@
+[package]
+name = "dx-mp3-player"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dioxus = { version = "0.7", features = ["desktop"] }
+rodio = "0.19"
+rfd = "0.15"
+serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1.0", features = ["time"] }
+symphonia = { version = "0.5", features = ["mp3", "wav", "flac", "ogg"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

@@ -1,0 +1,11 @@
+[application]
+name = "dx-mp3-player"
+default_platform = "desktop"
+
+[desktop]
+title = "Reproductor MP3"
+width = 800
+height = 600
+
+[bundle]
+identifier = "com.dx-mp3-player.app"
